@@ -10,10 +10,9 @@ object RetrofitApiHelper {
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
-
-    val accommodationApi: RemoteAccommodationApiDataSource =
-        retrofit.create(RemoteAccommodationApiDataSource::class.java)
-
     val transactionApi: RemoteTransactionApiDataSource =
         retrofit.create(RemoteTransactionApiDataSource::class.java)
+
+    val accountApi: RemoteAccountApiDataSource =
+        retrofit.create(RemoteAccountApiDataSource::class.java)
 }

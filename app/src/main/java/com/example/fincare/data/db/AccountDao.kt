@@ -3,6 +3,7 @@ package com.example.fincare.data.db
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Upsert
 import com.example.fincare.domain.Account
 import com.example.fincare.sample.sampleDataAccounts
 
@@ -10,6 +11,9 @@ import com.example.fincare.sample.sampleDataAccounts
 interface AccountDao {
     @Insert
     suspend fun insertAll(accounts: List<Account>)
+
+    @Upsert
+    suspend fun upsertAll(accounts: List<Account>)
 
     @Insert
     suspend fun insert(account: Account)

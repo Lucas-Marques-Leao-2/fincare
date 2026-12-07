@@ -27,14 +27,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fincare.data.api.RetrofitApiHelper
 import com.example.fincare.data.api.RetrofitHelper
 import com.example.fincare.data.db.DatabaseHelper
+import com.example.fincare.data.repository.AccountRepository
 import com.example.fincare.data.repository.HomeRepository
 import com.example.fincare.data.repository.TransactionRepository
 import com.example.fincare.ui.components.FincareBottomBar
 import com.example.fincare.ui.components.bottomBarItems
 import com.example.fincare.ui.screen.thread.test.ContactExploreScreen
 import androidx.compose.foundation.layout.Column
-import com.example.fincare.data.repository.AccommodationRepository
-import com.example.fincare.ui.explore.ExploreViewModel
+import com.example.fincare.ui.accounts.AccountFormScreen
+import com.example.fincare.ui.accounts.AccountsScreen
+import com.example.fincare.ui.accounts.AccountsViewModel
 import com.example.fincare.ui.home.HomeScreen
 import com.example.fincare.ui.home.HomeViewModel
 import com.example.fincare.ui.theme.FincareTheme
@@ -76,6 +78,18 @@ class MainActivity : ComponentActivity() {
                 }
             )
 
+            val accountsViewModel: AccountsViewModel = viewModel(
+                initializer = {
+                    AccountsViewModel(
+                        accountRepository = AccountRepository(
+                            localAccountDataSource = DatabaseHelper.getInstance(context)
+                                .accountDao(),
+                            remoteAccountDataSource = RetrofitApiHelper.accountApi,
+                        )
+                    )
+                }
+            )
+
               val transactionViewModel: TransactionExploreViewModel = viewModel(
                   initializer = {
                       TransactionExploreViewModel(
@@ -111,7 +125,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable("accountsScreen") {
-                        AccountsScreen(navController)
+                        AccountsScreen(navController, accountsViewModel)
                     }
 
                     composable("accountFormScreen") {

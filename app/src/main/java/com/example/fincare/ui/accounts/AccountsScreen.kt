@@ -1,4 +1,4 @@
-package com.example.fincare.ui.screen
+package com.example.fincare.ui.accounts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,47 +25,39 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.fincare.data.db.DatabaseHelper
-import com.example.fincare.data.db.findAllSeedingSampleIfEmpty
 import com.example.fincare.domain.Account
 import com.example.fincare.ui.components.CategoryItem
 import com.example.fincare.ui.components.DonutChart
 import com.example.fincare.ui.components.SectionTitle
 import com.example.fincare.ui.components.chartColors
 import com.example.fincare.ui.components.formatBrl
+import com.example.fincare.ui.screen.ScreenHeader
+import com.example.fincare.ui.screen.TextDark
+import com.example.fincare.ui.screen.TextMuted
 import com.example.fincare.ui.theme.FincareBlue
 import com.example.fincare.ui.theme.FincareEarning
 
 @Composable
-fun AccountsScreen(navController: NavController) {
-    val context = LocalContext.current
-
-    val accountsList = remember { mutableStateListOf<Account>() }
-    var loading by remember { mutableStateOf(true) }
+fun AccountsScreen(
+    navController: NavController,
+    viewModel: AccountsViewModel,
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val accountsList = uiState.accounts
 
     LaunchedEffect(Unit) {
-        val accounts = DatabaseHelper.getInstance(context)
-            .accountDao()
-            .findAllSeedingSampleIfEmpty()
-
-        accountsList.clear()
-        accountsList.addAll(accounts)
-        loading = false
+        viewModel.fetchData()
     }
 
     val total = accountsList.sumOf { it.balance }
@@ -80,7 +72,7 @@ fun AccountsScreen(navController: NavController) {
 
             SectionTitle("Saldo")
 
-            if (loading) {
+            if (uiState.isLoading && accountsList.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -90,6 +82,14 @@ fun AccountsScreen(navController: NavController) {
                     CircularProgressIndicator(color = FincareBlue)
                 }
             } else {
+                if (uiState.isError && uiState.errorMsg.isNotBlank()) {
+                    Text(
+                        uiState.errorMsg,
+                        color = TextMuted,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     DonutChart(
                         values = accountsList.map { it.balance },

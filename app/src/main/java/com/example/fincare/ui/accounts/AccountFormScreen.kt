@@ -1,4 +1,4 @@
-package com.example.fincare.ui.screen
+package com.example.fincare.ui.accounts
 
 import android.widget.Toast
 import androidx.compose.foundation.border
@@ -46,6 +46,9 @@ import com.example.fincare.data.api.RetrofitHelper
 import com.example.fincare.data.db.DatabaseHelper
 import com.example.fincare.domain.Account
 import com.example.fincare.domain.Bank
+import com.example.fincare.ui.screen.ScreenHeader
+import com.example.fincare.ui.screen.TextDark
+import com.example.fincare.ui.screen.TextMuted
 import com.example.fincare.ui.theme.FincareBlue
 import kotlinx.coroutines.launch
 
