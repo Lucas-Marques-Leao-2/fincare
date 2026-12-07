@@ -25,7 +25,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fincare.data.api.RetrofitApiHelper
+import com.example.fincare.data.api.RetrofitHelper
 import com.example.fincare.data.db.DatabaseHelper
+import com.example.fincare.data.repository.HomeRepository
 import com.example.fincare.data.repository.TransactionRepository
 import com.example.fincare.ui.components.FincareBottomBar
 import com.example.fincare.ui.components.bottomBarItems
@@ -33,6 +35,8 @@ import com.example.fincare.ui.screen.thread.test.ContactExploreScreen
 import androidx.compose.foundation.layout.Column
 import com.example.fincare.data.repository.AccommodationRepository
 import com.example.fincare.ui.explore.ExploreViewModel
+import com.example.fincare.ui.home.HomeScreen
+import com.example.fincare.ui.home.HomeViewModel
 import com.example.fincare.ui.theme.FincareTheme
 import com.example.fincare.ui.transaction.TransactionExploreScreen
 import com.example.fincare.ui.transaction.TransactionExploreViewModel
@@ -57,6 +61,20 @@ class MainActivity : ComponentActivity() {
 //                    )
 //                }
 //            )
+
+            val homeViewModel: HomeViewModel = viewModel(
+                initializer = {
+                    HomeViewModel(
+                        homeRepository = HomeRepository(
+                            localTransactionDataSource = DatabaseHelper.getInstance(context)
+                                .transactionDao(),
+                            localInvestmentDataSource = DatabaseHelper.getInstance(context)
+                                .investmentDao(),
+                            remoteRateDataSource = RetrofitHelper().rateApi,
+                        )
+                    )
+                }
+            )
 
               val transactionViewModel: TransactionExploreViewModel = viewModel(
                   initializer = {
@@ -85,7 +103,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable("homeScreen") {
-                        HomeScreen(navController)
+                        HomeScreen(navController, homeViewModel)
                     }
 
                     composable("investmentsScreen") {

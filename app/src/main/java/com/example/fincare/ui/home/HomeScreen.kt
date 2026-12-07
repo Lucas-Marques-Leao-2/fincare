@@ -1,4 +1,4 @@
-package com.example.fincare.ui.screen
+package com.example.fincare.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -27,63 +25,43 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.fincare.data.api.RetrofitHelper
-import com.example.fincare.data.db.DatabaseHelper
-import com.example.fincare.data.db.findAllSeedingSampleIfEmpty
-import com.example.fincare.domain.Investment
-import com.example.fincare.domain.Rate
-import com.example.fincare.domain.Transaction
 import com.example.fincare.ui.components.BarChart
 import com.example.fincare.ui.components.CardTransaction
 import com.example.fincare.ui.components.CategoryBar
 import com.example.fincare.ui.components.chartColors
 import com.example.fincare.ui.components.formatBrl
+import com.example.fincare.ui.components.CategoryItem
+import com.example.fincare.ui.components.EmptyText
+import com.example.fincare.ui.components.SectionTitle
+import com.example.fincare.ui.components.SeeMore
+import com.example.fincare.ui.components.SimpleRow
+import com.example.fincare.ui.screen.TextDark
+import com.example.fincare.ui.screen.TextMuted
+import com.example.fincare.ui.screen.navigateTab
 import com.example.fincare.ui.theme.FincareBlue
 import com.example.fincare.ui.theme.FincareExpense
 
 @Composable
-fun HomeScreen(navController: NavController) {
-    val context = LocalContext.current
-
-    val transactionsList = remember { mutableStateListOf<Transaction>() }
-    val investmentsList = remember { mutableStateListOf<Investment>() }
-    val ratesList = remember { mutableStateListOf<Rate>() }
-    var loadingRates by remember { mutableStateOf(true) }
-    var ratesError by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        val db = DatabaseHelper.getInstance(context)
-
-        transactionsList.clear()
-        transactionsList.addAll(db.transactionDao().findAll())
-
-        investmentsList.clear()
-        investmentsList.addAll(db.investmentDao().findAllSeedingSampleIfEmpty())
-    }
+fun HomeScreen(
+    navController: NavController,
+    viewModel: HomeViewModel,
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val transactionsList = uiState.transactions
+    val investmentsList = uiState.investments
+    val ratesList = uiState.rates
 
     LaunchedEffect(Unit) {
-        try {
-            val rates = RetrofitHelper().rateApi.findAll()
-            ratesList.clear()
-            ratesList.addAll(rates)
-        } catch (e: Exception) {
-            ratesError = true
-        }
-        loadingRates = false
+        viewModel.fetchData()
     }
 
     val expenses = transactionsList.filter { it.type == "Despesa" }
@@ -125,6 +103,10 @@ fun HomeScreen(navController: NavController) {
                     Text("Detalhes", color = Color.White, fontSize = 13.sp)
                     Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)
                 }
+            }
+
+            if (uiState.isError && uiState.errorMsg.isNotBlank()) {
+                EmptyText(uiState.errorMsg)
             }
 
             SectionTitle("Despesas")
@@ -205,7 +187,7 @@ fun HomeScreen(navController: NavController) {
             SeeMore { navController.navigateTab("investmentsScreen") }
 
             SectionTitle("Taxas de referência")
-            if (loadingRates) {
+            if (uiState.isLoading && ratesList.isEmpty() && !uiState.ratesError) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -214,7 +196,7 @@ fun HomeScreen(navController: NavController) {
                 ) {
                     CircularProgressIndicator(color = FincareBlue)
                 }
-            } else if (ratesError) {
+            } else if (uiState.ratesError) {
                 EmptyText("Não foi possível carregar as taxas")
             } else {
                 for (rate in ratesList) {
@@ -235,74 +217,5 @@ fun HomeScreen(navController: NavController) {
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
         )
-    }
-}
-
-@Composable
-fun SectionTitle(text: String) {
-    Text(
-        text,
-        fontSize = 24.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = TextDark,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 12.dp),
-    )
-}
-
-@Composable
-fun EmptyText(text: String) {
-    Text(text, color = TextMuted, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-}
-
-@Composable
-fun SeeMore(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        contentAlignment = Alignment.CenterEnd,
-    ) {
-        Text(
-            "Ver mais",
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = TextDark,
-            modifier = Modifier.clickable { onClick() },
-        )
-    }
-}
-
-@Composable
-fun CategoryItem(name: String, amount: Double, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(color),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(name.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
-        }
-        Column(modifier = Modifier.padding(start = 10.dp)) {
-            Text(formatBrl(amount), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = TextDark)
-            Text(name, color = TextMuted, fontSize = 12.sp)
-        }
-    }
-}
-
-@Composable
-fun SimpleRow(title: String, subtitle: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = TextDark)
-            Text(subtitle, color = TextMuted, fontSize = 12.sp)
-        }
-        Text(value, color = FincareBlue, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
     }
 }

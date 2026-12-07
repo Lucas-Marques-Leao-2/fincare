@@ -34,7 +34,11 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.fincare.data.db.DatabaseHelper
 import com.example.fincare.domain.Transaction
+import com.example.fincare.ui.components.CategoryItem
 import com.example.fincare.ui.components.DonutChart
+import com.example.fincare.ui.components.EmptyText
+import com.example.fincare.ui.components.SectionTitle
+import com.example.fincare.ui.components.SimpleRow
 import com.example.fincare.ui.components.chartColors
 import com.example.fincare.ui.components.formatBrl
 import com.example.fincare.ui.theme.FincareEarning
@@ -189,7 +193,11 @@ fun ReportScreen(navController: NavController) {
 
             if (biggest != null) {
                 SectionTitle("Maior despesa")
-                SimpleRow(biggest.description, "${biggest.category} · ${biggest.date}", formatBrl(biggest.amount))
+                SimpleRow(
+                    biggest.description,
+                    "${biggest.category} · ${biggest.date}",
+                    formatBrl(biggest.amount)
+                )
             }
         }
     }

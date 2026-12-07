@@ -43,7 +43,9 @@ import androidx.navigation.NavController
 import com.example.fincare.data.db.DatabaseHelper
 import com.example.fincare.data.db.findAllSeedingSampleIfEmpty
 import com.example.fincare.domain.Account
+import com.example.fincare.ui.components.CategoryItem
 import com.example.fincare.ui.components.DonutChart
+import com.example.fincare.ui.components.SectionTitle
 import com.example.fincare.ui.components.chartColors
 import com.example.fincare.ui.components.formatBrl
 import com.example.fincare.ui.theme.FincareBlue
