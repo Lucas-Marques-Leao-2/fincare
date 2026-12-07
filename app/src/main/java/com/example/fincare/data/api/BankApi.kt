@@ -1,4 +1,4 @@
-package com.example.fincare.api
+package com.example.fincare.data.api
 
 import com.example.fincare.domain.Bank
 import retrofit2.http.GET

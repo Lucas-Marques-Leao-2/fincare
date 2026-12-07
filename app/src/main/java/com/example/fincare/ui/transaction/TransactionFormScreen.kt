@@ -1,4 +1,4 @@
-package com.example.fincare.ui.screen
+package com.example.fincare.ui.transaction
 
 import android.util.Log
 import android.widget.Toast
@@ -36,8 +36,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.fincare.api.RetrofitHelper
-import com.example.fincare.db.DatabaseHelper
+import com.example.fincare.data.api.RetrofitHelper
+import com.example.fincare.data.db.DatabaseHelper
 import com.example.fincare.domain.Transaction
 import com.example.fincare.ui.theme.FincareBlue
 import kotlinx.coroutines.launch

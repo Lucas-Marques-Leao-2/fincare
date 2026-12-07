@@ -22,11 +22,21 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fincare.data.api.RetrofitApiHelper
+import com.example.fincare.data.db.DatabaseHelper
+import com.example.fincare.data.repository.TransactionRepository
 import com.example.fincare.ui.components.FincareBottomBar
 import com.example.fincare.ui.components.bottomBarItems
 import com.example.fincare.ui.screen.thread.test.ContactExploreScreen
 import androidx.compose.foundation.layout.Column
+import com.example.fincare.data.repository.AccommodationRepository
+import com.example.fincare.ui.explore.ExploreViewModel
 import com.example.fincare.ui.theme.FincareTheme
+import com.example.fincare.ui.transaction.TransactionExploreScreen
+import com.example.fincare.ui.transaction.TransactionExploreViewModel
+import com.example.fincare.ui.transaction.TransactionFormScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +45,33 @@ class MainActivity : ComponentActivity() {
         setContent {
             val navController = rememberNavController()
 
-            FincareApp(navController) {
+            val context = LocalContext.current
+//            val exploreViewModel: ExploreViewModel = viewModel(
+//                initializer = {
+//                    ExploreViewModel(
+//                        accommodationRepository = AccommodationRepository(
+//                            localAccommodationDataSource = DatabaseHelper.getInstance(context)
+//                                .accommodationDao(),
+//                            remoteAccommodationDataSource = RetrofitApiHelper.accommodationApi
+//                        )
+//                    )
+//                }
+//            )
+
+              val transactionViewModel: TransactionExploreViewModel = viewModel(
+                  initializer = {
+                      TransactionExploreViewModel(
+                          transactionRepository = TransactionRepository(
+                              localTransactionDataSource = DatabaseHelper.getInstance(context)
+                                  .transactionDao(),
+                              remoteTransactionDataSource = RetrofitApiHelper.transactionApi
+                          )
+                      )
+                  }
+              )
+
+
+                    FincareApp(navController) {
                 NavHost(
                     navController = navController,
                     startDestination = "signInScreen"
@@ -77,7 +113,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable("transactionExploreScreen") {
-                        TransactionExploreScreen(navController)
+                        TransactionExploreScreen(navController, transactionViewModel)
                     }
 
                     composable("transactionFormScreen") {

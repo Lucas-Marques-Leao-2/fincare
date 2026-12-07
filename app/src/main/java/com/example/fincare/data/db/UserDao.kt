@@ -1,4 +1,4 @@
-package com.example.fincare.db
+package com.example.fincare.data.db
 
 import androidx.room.Dao
 import androidx.room.Insert

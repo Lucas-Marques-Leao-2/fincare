@@ -1,8 +1,8 @@
-package com.example.fincare.ui.screen
+package com.example.fincare.ui.transaction
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -24,39 +25,33 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.fincare.db.DatabaseHelper
-import com.example.fincare.domain.Transaction
 import com.example.fincare.ui.components.CardTransaction
 import com.example.fincare.ui.theme.FincareBlue
 import java.util.Locale
 
 @Composable
-fun TransactionExploreScreen(navController: NavController) {
+fun TransactionExploreScreen(
+    navController: NavController,
+    viewModel: TransactionExploreViewModel,
+) {
 
-    val transactionsList = remember { mutableStateListOf<Transaction>() }
+    val uiState by viewModel.uiState.collectAsState()
+    val transactionsList = uiState.transactions
     val search = remember { mutableStateOf("") }
 
-    val context = LocalContext.current
-
     LaunchedEffect(Unit) {
-        val transactions = DatabaseHelper
-            .getInstance(context)
-            .transactionDao()
-            .findAll()
-
-        transactionsList.clear()
-        transactionsList.addAll(transactions)
-        Toast.makeText(context, "Transações carregadas", Toast.LENGTH_SHORT).show()
+        viewModel.fetchData()
     }
 
     val filtered = transactionsList.filter { transaction ->
@@ -127,17 +122,36 @@ fun TransactionExploreScreen(navController: NavController) {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
 
-            if (filtered.isEmpty()) {
-                Text(
-                    text = "Nenhuma transação cadastrada",
-                    color = Color(0xFF6C6C6C),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
-                )
-            }
+            if (uiState.isLoading && transactionsList.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                if (uiState.isError && uiState.errorMsg.isNotBlank()) {
+                    Text(
+                        text = uiState.errorMsg,
+                        color = Color(0xFF6C6C6C),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
 
-            LazyColumn(modifier = Modifier.weight(1f)) {
-                items(filtered) { transaction ->
-                    CardTransaction(transaction)
+                if (filtered.isEmpty()) {
+                    Text(
+                        text = "Nenhuma transação cadastrada",
+                        color = Color(0xFF6C6C6C),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                    )
+                }
+
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(filtered) { transaction ->
+                        CardTransaction(transaction)
+                    }
                 }
             }
 

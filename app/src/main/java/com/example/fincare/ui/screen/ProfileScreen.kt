@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.fincare.db.DatabaseHelper
+import com.example.fincare.data.db.DatabaseHelper
 import com.example.fincare.domain.User
 import com.example.fincare.ui.components.formatBrl
 import com.example.fincare.ui.theme.FincareBlue

@@ -39,7 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.fincare.db.DatabaseHelper
+import com.example.fincare.data.db.DatabaseHelper
 import com.example.fincare.ui.components.FincareLogo
 import com.example.fincare.ui.theme.FincareBlue
 import kotlinx.coroutines.launch

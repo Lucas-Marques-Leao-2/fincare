@@ -1,4 +1,4 @@
-package com.example.fincare.db
+package com.example.fincare.data.db
 import android.content.Context
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -12,7 +12,14 @@ import com.example.fincare.domain.User
 
 @Database(
     version = 6,
-    entities = [Accommodation::class, Contact::class, Transaction::class, Investment::class, User::class, Account::class]
+    entities = [
+        Accommodation::class,
+        Contact::class,
+        Transaction::class,
+        Investment::class,
+        User::class,
+        Account::class
+    ]
 )
 abstract class DatabaseHelper : RoomDatabase() {
     abstract fun accommodationDao(): AccommodationDao

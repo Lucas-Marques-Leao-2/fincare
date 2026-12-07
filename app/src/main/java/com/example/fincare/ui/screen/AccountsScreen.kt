@@ -40,8 +40,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.fincare.db.DatabaseHelper
-import com.example.fincare.db.findAllSeedingSampleIfEmpty
+import com.example.fincare.data.db.DatabaseHelper
+import com.example.fincare.data.db.findAllSeedingSampleIfEmpty
 import com.example.fincare.domain.Account
 import com.example.fincare.ui.components.DonutChart
 import com.example.fincare.ui.components.chartColors

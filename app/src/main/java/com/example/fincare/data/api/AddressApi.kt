@@ -1,7 +1,6 @@
-package com.example.fincare.api
+package com.example.fincare.data.api
 
 import com.example.fincare.domain.Address
-import retrofit2.Call
 import retrofit2.http.GET
 import retrofit2.http.Path
 

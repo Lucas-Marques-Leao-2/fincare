@@ -23,7 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.fincare.db.DatabaseHelper
+import com.example.fincare.data.db.DatabaseHelper
 import com.example.fincare.domain.Contact
 import kotlinx.coroutines.launch
 
